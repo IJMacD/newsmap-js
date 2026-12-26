@@ -4,19 +4,21 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@babel/core": "7.29.7",
     "cheerio": "^1.0.0-rc.12",
     "express": "^4.21.1",
     "express-http-proxy": "^1.1.0"
   },
+  "resolutions": {
+    "postcss": "8.5.35"
+  },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.1.0",
-    "@xmldom/xmldom": "^0.8.13",
+    "@vitejs/plugin-react": "^4.7.0",
+    "@xmldom/xmldom": "^0.8.15",
     "core-js": "^2.5.3",
     "gh-pages": "^5.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "vite": "^6.4.3"
+    "vite": "^6.4.6"
   },
   "scripts": {
     "start": "vite",
