@@ -6,46 +6,34 @@
 export function layoutTreeMap(values, { width, height }) {
   const dimensions = [];
 
-  const ratio = height / width;
+  if (!values.length) {
+    return dimensions;
+  }
+
   const totalValue = values.reduce(sum, 0);
+  if (!(totalValue > 0) || !(width > 0) || !(height > 0)) {
+    return values.map(() => ({ top: 0, left: 0, width: 0, height: 0 }));
+  }
+
+  const ratio = height / width;
 
   let valueWidth = Math.sqrt(totalValue / ratio);
   let valueHeight = valueWidth * ratio;
 
   const scale = width / valueWidth;
 
-  let horizontal = width < height;
+  // Lay each row along the shorter side of the remaining rectangle.
+  let horizontal = valueWidth < valueHeight;
   /** @type {number[]} */
-  const row = []; // currentRow
+  const row = [];
 
   let currentX = 0;
   let currentY = 0;
 
-  values.forEach((value, i, a) => {
-    const rowFixedDimension = horizontal ? valueWidth : valueHeight; // valueLength
-    let worst_currentValues;
-    let worst_withAddition;
-
-    // Special case for last item
-    // Compare how it would be with last item in a new row by itself vs. adding
-    // to current row.
-    if (i == a.length - 1) {
-      let remaining;
-      if (horizontal) {
-        const rowWidth = value / valueHeight;
-        remaining = valueWidth - rowWidth;
-      }
-      else {
-        const rowHeight = value / valueWidth;
-        remaining = valueHeight - rowHeight;
-      }
-      worst_currentValues = worstAspectRatio([value], remaining);
-      worst_withAddition = worstAspectRatio([...row, value], rowFixedDimension);
-    }
-    else {
-      worst_currentValues = worstAspectRatio(row, rowFixedDimension);
-      worst_withAddition = worstAspectRatio([...row, value], rowFixedDimension);
-    }
+  values.forEach((value) => {
+    const rowFixedDimension = horizontal ? valueWidth : valueHeight;
+    const worst_currentValues = worstAspectRatio(row, rowFixedDimension);
+    const worst_withAddition = worstAspectRatio([...row, value], rowFixedDimension);
 
     if (worst_withAddition > worst_currentValues) {
       finalizeRow(row);
@@ -84,34 +72,34 @@ export function layoutTreeMap(values, { width, height }) {
     }
 
     for (const value of row) {
-      let valueWidth;
-      let valueHeight;
+      let cellWidth;
+      let cellHeight;
 
       if (!horizontal) {
-        valueWidth = rowWidth;
-        valueHeight = value / rowWidth;
+        cellWidth = rowWidth;
+        cellHeight = value / rowWidth;
       }
       else {
-        valueWidth = value / rowHeight;
-        valueHeight = rowHeight;
+        cellWidth = value / rowHeight;
+        cellHeight = rowHeight;
       }
 
       dimensions.push({
         top: y * scale,
         left: x * scale,
-        width: valueWidth * scale,
-        height: valueHeight * scale,
+        width: cellWidth * scale,
+        height: cellHeight * scale,
       });
 
       if (!horizontal) {
-        y += valueHeight;
+        y += cellHeight;
       }
       else {
-        x += valueWidth;
+        x += cellWidth;
       }
     }
 
-    horizontal = !horizontal;
+    horizontal = valueWidth < valueHeight;
 
     row.length = 0;
   }
@@ -129,8 +117,8 @@ function worstAspectRatio(/* row */ R, /* width */ w) {
   var w_2 = w * w;
   var s = R.reduce(sum, 0);
   var s_2 = s * s;
-  var r_max = R[0];
-  var r_min = R[R.length - 1];
+  var r_max = Math.max(...R);
+  var r_min = Math.min(...R);
 
   return Math.max(w_2 * r_min / s_2, s_2 / (w_2 * r_max));
 }
