@@ -1,7 +1,15 @@
 const express = require("express");
 const proxy = require("express-http-proxy");
-const cheerio = require("cheerio");
 const fs = require("fs");
+
+function injectBeforeClose(html, tagName, snippet) {
+  const closeTag = `</${tagName}>`;
+  const index = html.toLowerCase().lastIndexOf(closeTag);
+  if (index === -1) {
+    return html + snippet;
+  }
+  return html.slice(0, index) + snippet + html.slice(index);
+}
 
 const app = express();
 
@@ -15,7 +23,6 @@ app.use((req, res, next) => {
 // Inject ENV variables
 app.get("/", function (req, res) {
   var html = fs.readFileSync(__dirname + "/static/index.html", "utf8");
-  var $ = cheerio.load(html);
 
   const env = {
     API_ROOT: process.env.API_ROOT,
@@ -24,7 +31,7 @@ app.get("/", function (req, res) {
   };
 
   var scriptNode = `<script>window['env'] = ${JSON.stringify(env)};</script>`;
-  $("body").append(scriptNode);
+  html = injectBeforeClose(html, "body", scriptNode);
 
   if (process.env.GA_TRACKING) {
     const gtag = `
@@ -36,10 +43,10 @@ app.get("/", function (req, res) {
 
       gtag('config', '${process.env.GA_TRACKING}');
     </script>`;
-    $("head").append(gtag);
+    html = injectBeforeClose(html, "head", gtag);
   }
 
-  res.send($.html());
+  res.send(html);
 });
 
 app.use(express.static("static"));

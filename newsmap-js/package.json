@@ -4,12 +4,14 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "cheerio": "^1.0.0-rc.12",
-    "express": "^4.21.1",
+    "express": "^4.22.3",
     "express-http-proxy": "^1.1.0"
   },
   "resolutions": {
-    "postcss": "8.5.35"
+    "brace-expansion": "1.1.22",
+    "postcss": "8.5.35",
+    "proxy-addr": "2.0.8",
+    "semver": "6.3.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
